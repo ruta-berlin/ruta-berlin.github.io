@@ -1,0 +1,11 @@
+# Jede Änderung per Pull Request braucht die Freigabe des Inhabers (Regelsatz .github/rulesets/main.json).
+# Ist "ruta-berlin" eine Organisation statt eines Benutzerkontos, hier ein Team (@ruta-berlin/vorstand)
+# oder den persönlichen GitHub-Namen eintragen – sonst ist die Zeile ungültig.
+*                    @NeoAxiomX
+/.github/            @NeoAxiomX
+/agent/              @NeoAxiomX
+/scripts/            @NeoAxiomX
+/.pages.yml          @NeoAxiomX
+/.secrets.baseline   @NeoAxiomX
+/package.json        @NeoAxiomX
+/package-lock.json   @NeoAxiomX

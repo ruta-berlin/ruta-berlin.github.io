@@ -1,0 +1,27 @@
+---
+import Mark from './Mark.astro'
+import LangSwitch from './LangSwitch.astro'
+import { href, pick, t, asset, type Lang } from '../lib/site'
+import { visibleLinks } from '../lib/links'
+interface Props { lang: Lang; site: any; nav: any; ui: any; alternates: Partial<Record<Lang, string>>; current?: string }
+const { lang, site, nav, ui, alternates, current } = Astro.props
+const items = await visibleLinks(nav.main, lang)
+---
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href={href(lang, '/')} aria-label={`${site.name} – ${t(ui, 'home', lang)}`}>
+      {site.logo ? <img src={asset(site.logo)} alt={site.logo_alt || site.name} /> : <><Mark /><span>{site.name}</span></>}
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-panel" hidden>
+      <span class="bars" aria-hidden="true"></span><span class="label">{t(ui, 'menu', lang)}</span>
+    </button>
+    <div class="nav-panel" id="nav-panel" data-close={t(ui, 'close', lang)} data-menu={t(ui, 'menu', lang)}>
+      <nav class="nav" aria-label={t(ui, 'menu', lang)}>
+        {items.map((i) => (
+          <a href={href(lang, i.link)} aria-current={current && href(lang, i.link) === current ? 'page' : undefined}>{pick(i.label, lang)}</a>
+        ))}
+      </nav>
+      <LangSwitch lang={lang} alternates={alternates} label={t(ui, 'language', lang)} />
+    </div>
+  </div>
+</header>

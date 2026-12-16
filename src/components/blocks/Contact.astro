@@ -1,0 +1,23 @@
+---
+import Section from './Section.astro'
+import { getSite, md, t, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang; ui: any }
+const { b, lang, ui } = Astro.props
+const { site } = await getSite()
+const c = site.contact
+const social = site.social.filter((s: any) => s.url)
+const any = c.email || c.phone || c.address || c.form_url || social.length
+---
+<Section tone={b.tone} anchor={b.anchor}>
+  {b.heading && <h2 class="reveal">{b.heading}</h2>}
+  {b.text && <div class="lead reveal mb-lg" set:html={await md(b.text, lang)} />}
+  {any ? (
+    <dl class="contact-list reveal">
+      {c.email && <div><dt>{t(ui, 'email', lang)}</dt><dd><a href={`mailto:${c.email}`}>{c.email}</a></dd></div>}
+      {c.phone && <div><dt>{t(ui, 'phone', lang)}</dt><dd><a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a></dd></div>}
+      {c.address && <div><dt>{t(ui, 'address', lang)}</dt><dd>{c.address}</dd></div>}
+      {c.form_url && <div><dt>{t(ui, 'contact_form', lang)}</dt><dd><a href={c.form_url}>{t(ui, 'open_link', lang)}</a></dd></div>}
+      {social.length > 0 && <div><dt>{t(ui, 'social', lang)}</dt><dd>{social.map((s: any, i: number) => <>{i > 0 && ' · '}<a href={s.url}>{s.platform}</a></>)}</dd></div>}
+    </dl>
+  ) : <p class="empty reveal">{t(ui, 'contact_missing', lang)}</p>}
+</Section>

@@ -1,0 +1,15 @@
+---
+import { md, type Lang } from '../../lib/site'
+interface Props { eyebrow?: string; heading?: string; intro?: string; lang?: Lang }
+const { eyebrow, heading, intro, lang } = Astro.props
+const introHtml = await md(intro, lang)
+---
+{(eyebrow || heading || intro) && (
+  <div class="section-head reveal">
+    <div>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {heading && <h2>{heading}</h2>}
+    </div>
+    {intro && <div set:html={introHtml} />}
+  </div>
+)}

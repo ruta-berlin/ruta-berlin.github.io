@@ -1,0 +1,535 @@
+# Pages CMS – Bearbeitungsoberfläche für RUTA (https://app.pagescms.org, Anmeldung mit GitHub).
+# Jede Speicherung ist ein Git-Commit; GitHub Actions baut und veröffentlicht die Website danach automatisch.
+# Hier sind nur Inhalte freigegeben – Code, Workflows und Abhängigkeiten sind absichtlich NICHT bearbeitbar.
+
+i18n:
+  default: de
+  locales:
+    - { code: de, label: Deutsch }
+    - { code: en, label: English }
+    - { code: ru, label: Русский }
+
+media:
+  - name: images
+    label: Bilder
+    input: public/uploads/images
+    output: /uploads/images
+    categories: [image]
+    rename: safe
+    maxsize: 5MB
+  - name: documents
+    label: Dokumente
+    input: public/uploads/documents
+    output: /uploads/documents
+    categories: [document, spreadsheet]
+    rename: safe
+    maxsize: 20MB
+  - name: videos
+    label: Videos
+    input: public/uploads/videos
+    output: /uploads/videos
+    categories: [video]
+    rename: safe
+    maxsize: 50MB
+
+components:
+  button:
+    label: Schaltfläche
+    type: object
+    fields:
+      - { name: label, label: Beschriftung, type: string, required: true }
+      - { name: link, label: Link, type: string, required: true, description: 'Interne Seite wie `/about/` oder vollständige Adresse `https://…`' }
+      - name: style
+        label: Stil
+        type: select
+        default: primary
+        options:
+          values:
+            - { value: primary, label: Gefüllt }
+            - { value: ghost, label: Umriss }
+            - { value: accent, label: Akzentfarbe }
+  tone:
+    label: Hintergrund
+    type: select
+    default: light
+    options:
+      values:
+        - { value: light, label: Hell }
+        - { value: tint, label: Leicht getönt }
+        - { value: dark, label: Dunkel }
+        - { value: accent, label: Akzentfarbe }
+  anchor:
+    label: Anker (optional)
+    type: string
+    description: 'Kurzname für Sprunglinks, z. B. `team` → Link `/about/#team`'
+  hidden:
+    label: Baustein ausblenden
+    type: boolean
+    default: false
+  eyebrow:
+    label: Kleine Überschrift
+    type: string
+  seo:
+    label: Suchmaschinen & Teilen (SEO)
+    type: object
+    fields:
+      - { name: title, label: Titel für Suchmaschinen (optional), type: string }
+      - { name: image, label: Vorschaubild beim Teilen, type: image }
+      - { name: noindex, label: Nicht in Suchmaschinen anzeigen, type: boolean, default: false }
+  published:
+    label: Veröffentlicht
+    type: boolean
+    default: true
+    description: 'Ausgeschaltet = Entwurf: wird gespeichert, aber nicht auf der Website angezeigt.'
+
+content:
+  # ------------------------------------------------------------------ Seiten
+  - name: pages
+    label: Seiten
+    icon: File01
+    type: collection
+    path: src/content/pages
+    filename: '{primary}.md'
+    i18n:
+      scheme: files
+      path: { type: folder, position: collection, default: explicit }
+    view:
+      fields: [title, published]
+    fields:
+      - { name: title, label: Titel, type: string, required: true }
+      - { name: description, label: Kurzbeschreibung (Einleitung und SEO), type: text }
+      - { name: published, component: published }
+      - name: sections
+        label: Bausteine (Reihenfolge per Ziehen ändern)
+        type: block
+        list: true
+        blocks:
+          - name: hero
+            label: Titelbereich (Hero)
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string, description: 'Ein Wort in *Sternchen* wird kursiv hervorgehoben.' }
+              - { name: text, label: Einleitung, type: text }
+              - { name: image, label: 'Bild (optional, sonst grafisches Zeichen)', type: image }
+              - { name: buttons, component: button, list: true }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: text
+            label: Text (mit optionalem Bild)
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string }
+              - { name: body, label: Text, type: rich-text }
+              - { name: image, label: Bild, type: image }
+              - { name: image_alt, label: Bildbeschreibung (Barrierefreiheit), type: string }
+              - name: layout
+                label: Bildposition
+                type: select
+                default: image-right
+                options: { values: [{ value: image-right, label: Bild rechts }, { value: image-left, label: Bild links }] }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: cards
+            label: Karten / Schritte
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string }
+              - { name: intro, label: Einleitung, type: text }
+              - name: style
+                label: Darstellung
+                type: select
+                default: grid
+                options: { values: [{ value: grid, label: Karten }, { value: steps, label: Nummerierte Schritte }] }
+              - name: items
+                label: Einträge
+                type: object
+                list: true
+                fields:
+                  - { name: title, label: Titel, type: string, required: true }
+                  - { name: text, label: Text, type: text }
+                  - { name: link, label: Link (optional), type: string }
+                  - { name: image, label: Bild (optional), type: image }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: areas
+            label: Bereiche (automatisch)
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string }
+              - { name: intro, label: Einleitung, type: text }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: list
+            label: Liste (Projekte, Aktuelles, Termine, Dokumente)
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string }
+              - { name: intro, label: Einleitung, type: text }
+              - name: collection
+                label: Inhalt
+                type: select
+                required: true
+                options: { values: [{ value: projects, label: Projekte }, { value: news, label: Aktuelles }, { value: events, label: Termine }, { value: documents, label: Dokumente }] }
+              - { name: limit, label: Höchstens anzeigen (leer = alle), type: number }
+              - name: show
+                label: Nur bei Terminen
+                type: select
+                default: upcoming
+                options: { values: [{ value: upcoming, label: Kommende }, { value: past, label: Vergangene }, { value: all, label: Alle }] }
+              - { name: more_link, label: Link „Alle anzeigen“ (z. B. /news/), type: string }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: gallery
+            label: Bildergalerie
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string }
+              - name: images
+                label: Bilder
+                type: object
+                list: true
+                fields:
+                  - { name: image, label: Bild, type: image, required: true }
+                  - { name: alt, label: Bildbeschreibung (Barrierefreiheit), type: string }
+                  - { name: caption, label: Bildunterschrift, type: string }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: video
+            label: Video
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string }
+              - { name: url, label: YouTube- oder Vimeo-Link, type: string, description: 'Wird erst nach Klick der Besucher geladen (Datenschutz).' }
+              - { name: file, label: Oder eigene Videodatei (MP4), type: file, options: { media: videos } }
+              - { name: poster, label: Vorschaubild, type: image }
+              - { name: caption, label: Bildunterschrift, type: string }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: reel
+            label: Videogalerie (Showreel)
+            fields:
+              - { name: eyebrow, component: eyebrow }
+              - { name: heading, label: Überschrift, type: string }
+              - { name: intro, label: Einleitung, type: text }
+              - name: format
+                label: Format
+                type: select
+                default: landscape
+                options: { values: [{ value: landscape, label: Querformat 16:9 }, { value: portrait, label: Hochformat 9:16 (Reels) }] }
+              - name: videos
+                label: Videos
+                type: object
+                list: true
+                fields:
+                  - { name: file, label: Videodatei (MP4), type: file, required: true, options: { media: videos } }
+                  - { name: poster, label: Vorschaubild, type: image }
+                  - { name: title, label: Titel, type: string }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: quote
+            label: Zitat
+            fields:
+              - { name: text, label: Zitat, type: text }
+              - { name: author, label: Quelle / Person, type: string }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: cta
+            label: Aufruf mit Schaltflächen
+            fields:
+              - { name: heading, label: Überschrift, type: string }
+              - { name: text, label: Text, type: text }
+              - { name: buttons, component: button, list: true }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+          - name: contact
+            label: Kontaktdaten (aus den Einstellungen)
+            fields:
+              - { name: heading, label: Überschrift, type: string }
+              - { name: text, label: Text, type: text }
+              - { name: tone, component: tone }
+              - { name: anchor, component: anchor }
+              - { name: hidden, component: hidden }
+      - { name: seo, component: seo }
+      - { name: body, label: Zusätzlicher Text unter den Bausteinen, type: rich-text }
+
+  # ------------------------------------------------------------------ Sammlungen
+  - name: areas
+    label: Bereiche
+    icon: GridView
+    type: collection
+    path: src/content/areas
+    filename: '{primary}.md'
+    i18n:
+      scheme: files
+      path: { type: folder, position: collection, default: explicit }
+    view:
+      fields: [title, status, order, published]
+      sort: [order, title]
+    fields:
+      - { name: title, label: Name, type: string, required: true }
+      - name: status
+        label: Stand
+        type: select
+        default: planned
+        options: { values: [{ value: active, label: Aktiv }, { value: building, label: Im Aufbau }, { value: planned, label: Geplant }] }
+      - { name: summary, label: Kurzbeschreibung, type: text }
+      - { name: cover, label: Titelbild (optional), type: image }
+      - { name: order, label: Reihenfolge (1 = zuerst), type: number, default: 100 }
+      - { name: published, component: published }
+      - { name: body, label: Beschreibung, type: rich-text }
+
+  - name: projects
+    label: Projekte
+    icon: Rocket01
+    type: collection
+    path: src/content/projects
+    filename: '{primary}.md'
+    i18n:
+      scheme: files
+      path: { type: folder, position: collection, default: explicit }
+    view:
+      fields: [title, status, published]
+    fields:
+      - { name: title, label: Titel, type: string, required: true }
+      - name: status
+        label: Stand
+        type: select
+        default: planned
+        options: { values: [{ value: planned, label: Geplant }, { value: active, label: Laufend }, { value: completed, label: Abgeschlossen }] }
+      - { name: area, label: Bereich, type: reference, options: { collection: areas } }
+      - { name: summary, label: Kurzbeschreibung, type: text }
+      - { name: cover, label: Titelbild, type: image }
+      - { name: gallery, label: Bildergalerie, type: image, options: { multiple: { max: 24 } } }
+      - { name: link, label: Externe Projektseite (optional), type: string }
+      - { name: order, label: Reihenfolge, type: number, default: 100 }
+      - { name: published, component: published }
+      - { name: body, label: Beschreibung, type: rich-text }
+
+  - name: news
+    label: Aktuelles
+    icon: News
+    type: collection
+    path: src/content/news
+    filename: '{year}-{month}-{day}-{primary}.md'
+    i18n:
+      scheme: files
+      path: { type: folder, position: collection, default: explicit }
+    view:
+      fields: [title, date, published]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Titel, type: string, required: true }
+      - { name: date, label: Datum, type: date, required: true }
+      - { name: summary, label: Kurzfassung, type: text }
+      - { name: cover, label: Titelbild, type: image }
+      - { name: published, component: published }
+      - { name: body, label: Text, type: rich-text }
+
+  - name: events
+    label: Termine
+    icon: Calendar03
+    type: collection
+    path: src/content/events
+    filename: '{primary}.md'
+    i18n:
+      scheme: files
+      path: { type: folder, position: collection, default: explicit }
+    view:
+      fields: [title, start, published]
+      default: { sort: start, order: desc }
+    fields:
+      - { name: title, label: Titel, type: string, required: true }
+      - { name: start, label: Beginn (Berliner Zeit), type: date, required: true, options: { time: true, format: "yyyy-MM-dd'T'HH:mm" } }
+      - { name: end, label: Ende (optional), type: date, default: '', options: { time: true, format: "yyyy-MM-dd'T'HH:mm" } }
+      - { name: location, label: Ort, type: string }
+      - { name: online, label: Online-Link (optional), type: string }
+      - { name: registration, label: Anmeldung – externer Link (optional), type: string, description: 'Anmeldungen werden nicht auf dieser Website gespeichert.' }
+      - { name: summary, label: Kurzfassung, type: text }
+      - { name: cover, label: Titelbild, type: image }
+      - { name: published, component: published }
+      - { name: body, label: Beschreibung, type: rich-text }
+
+  - name: documents
+    label: Dokumente & Berichte
+    icon: Files01
+    type: collection
+    path: src/content/documents
+    filename: '{primary}.md'
+    i18n:
+      scheme: files
+      path: { type: folder, position: collection, default: explicit }
+    view:
+      fields: [title, category, date, published]
+    fields:
+      - { name: title, label: Titel, type: string, required: true }
+      - name: category
+        label: Art
+        type: select
+        default: other
+        options: { values: [{ value: statute, label: Satzung }, { value: report, label: Tätigkeitsbericht }, { value: finance, label: Finanzbericht }, { value: transparency, label: Transparenz }, { value: policy, label: Richtlinie }, { value: other, label: Sonstiges }] }
+      - { name: date, label: Datum, type: date, default: '' }
+      - { name: file, label: Datei (PDF), type: file, options: { media: documents } }
+      - { name: link, label: Oder externer Link, type: string }
+      - { name: summary, label: Kurzbeschreibung, type: text }
+      - { name: published, component: published }
+
+  # ------------------------------------------------------------------ Einstellungen
+  - name: settings
+    label: Einstellungen
+    type: group
+    items:
+      - name: site
+        label: Website & Gestaltung
+        type: file
+        path: src/content/settings/site.json
+        i18n: { scheme: fields }
+        fields:
+          - { name: name, label: Name der Organisation, type: string, required: true }
+          - { name: logo, label: Logo (leer = Schriftzug mit Zeichen), type: image }
+          - { name: logo_alt, label: Logo-Beschreibung, type: string }
+          - { name: favicon, label: 'Browser-Symbol (Favicon, SVG oder PNG)', type: image }
+          - { name: tagline, label: 'Kurzbeschreibung (Fußzeile, Titel)', type: string, localized: true }
+          - { name: description, label: Standard-Beschreibung für Suchmaschinen, type: text, localized: true }
+          - { name: og_image, label: Standard-Vorschaubild beim Teilen, type: image }
+          - name: theme
+            label: Gestaltung
+            type: object
+            fields:
+              - { name: ink, label: 'Hauptfarbe (Text, dunkle Flächen)', type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: 'Format #RRGGBB' } }
+              - { name: paper, label: Hintergrundfarbe, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: 'Format #RRGGBB' } }
+              - { name: accent, label: Akzentfarbe, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: 'Format #RRGGBB' } }
+              - { name: link, label: Linkfarbe, type: string, required: true, pattern: { regex: '^#[0-9a-fA-F]{6}$', message: 'Format #RRGGBB' } }
+              - name: heading_font
+                label: Schrift für Überschriften
+                type: select
+                options: { values: [Source Serif 4, Inter, Manrope, Onest, Unbounded, JetBrains Mono] }
+              - name: body_font
+                label: Schrift für Text
+                type: select
+                options: { values: [Inter, Manrope, Onest, Source Serif 4] }
+              - name: background
+                label: Hintergrund im Titelbereich
+                type: select
+                options: { values: [{ value: grid, label: Raster }, { value: dots, label: Punkte }, { value: plain, label: Einfarbig }, { value: image, label: Bild }] }
+              - { name: background_image, label: Hintergrundbild (bei „Bild“), type: image }
+              - name: corners
+                label: Ecken
+                type: select
+                options: { values: [{ value: sharp, label: Eckig }, { value: soft, label: Leicht gerundet }, { value: round, label: Rund }] }
+              - { name: motion, label: Dezente Animationen, type: boolean, default: true }
+          - name: contact
+            label: Kontakt
+            type: object
+            fields:
+              - { name: email, label: E-Mail, type: string }
+              - { name: phone, label: Telefon, type: string }
+              - { name: address, label: Anschrift, type: text }
+              - { name: form_url, label: Externes Kontaktformular (optional), type: string }
+          - name: social
+            label: Soziale Netzwerke & Kanäle
+            type: object
+            list: true
+            fields:
+              - { name: platform, label: Name (z. B. Instagram), type: string, required: true }
+              - { name: url, label: Adresse, type: string, required: true }
+          - name: modules
+            label: Bereiche der Website ein-/ausschalten
+            type: object
+            fields:
+              - { name: areas, label: Bereiche, type: boolean, default: true }
+              - { name: projects, label: Projekte, type: boolean, default: true }
+              - { name: news, label: Aktuelles, type: boolean, default: true }
+              - { name: events, label: Termine, type: boolean, default: true }
+              - { name: documents, label: Dokumente, type: boolean, default: true }
+          - { name: footer_note, label: Text in der Fußzeile, type: string, localized: true }
+      - name: navigation
+        label: Menü
+        type: file
+        path: src/content/settings/navigation.json
+        i18n: { scheme: fields }
+        fields:
+          - name: main
+            label: Hauptmenü
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Beschriftung, type: string, localized: true }
+              - { name: link, label: Link (z. B. /about/ oder https://…), type: string, required: true }
+              - { name: visible, label: Sichtbar, type: boolean, default: true }
+          - name: footer
+            label: Fußzeilen-Menü
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Beschriftung, type: string, localized: true }
+              - { name: link, label: Link, type: string, required: true }
+              - { name: visible, label: Sichtbar, type: boolean, default: true }
+      - name: ui
+        label: Oberflächentexte
+        type: file
+        path: src/content/settings/ui.json
+        i18n: { scheme: fields }
+        fields:
+          - { name: skip, label: 'skip – Zum Inhalt springen', type: string, localized: true }
+          - { name: menu, label: 'menu – Menü', type: string, localized: true }
+          - { name: close, label: 'close – Schließen', type: string, localized: true }
+          - { name: language, label: 'language – Sprache', type: string, localized: true }
+          - { name: home, label: 'home – Startseite', type: string, localized: true }
+          - { name: read_more, label: 'read_more – Mehr erfahren', type: string, localized: true }
+          - { name: all, label: 'all – Alle anzeigen', type: string, localized: true }
+          - { name: back, label: 'back – Zurück zur Übersicht', type: string, localized: true }
+          - { name: status_active, label: 'status_active – Aktiv', type: string, localized: true }
+          - { name: status_building, label: 'status_building – Im Aufbau', type: string, localized: true }
+          - { name: status_planned, label: 'status_planned – Geplant', type: string, localized: true }
+          - { name: status_completed, label: 'status_completed – Abgeschlossen', type: string, localized: true }
+          - { name: upcoming, label: 'upcoming – Kommende Termine', type: string, localized: true }
+          - { name: past, label: 'past – Vergangene Termine', type: string, localized: true }
+          - { name: online, label: 'online – Online', type: string, localized: true }
+          - { name: register, label: 'register – Zur Anmeldung', type: string, localized: true }
+          - { name: location, label: 'location – Ort', type: string, localized: true }
+          - { name: date, label: 'date – Datum', type: string, localized: true }
+          - { name: area, label: 'area – Bereich', type: string, localized: true }
+          - { name: website, label: 'website – Website', type: string, localized: true }
+          - { name: download, label: 'download – Herunterladen', type: string, localized: true }
+          - { name: open_link, label: 'open_link – Öffnen', type: string, localized: true }
+          - { name: empty_projects, label: 'empty_projects – Projekte werden hier veröffentlicht, …', type: string, localized: true }
+          - { name: empty_news, label: 'empty_news – Noch keine Meldungen – neue Beiträge …', type: string, localized: true }
+          - { name: empty_events, label: 'empty_events – Derzeit sind keine Termine angekündigt.', type: string, localized: true }
+          - { name: empty_documents, label: 'empty_documents – Satzung, Tätigkeits- und Finanzberich…', type: string, localized: true }
+          - { name: doc_statute, label: 'doc_statute – Satzung', type: string, localized: true }
+          - { name: doc_report, label: 'doc_report – Tätigkeitsbericht', type: string, localized: true }
+          - { name: doc_finance, label: 'doc_finance – Finanzbericht', type: string, localized: true }
+          - { name: doc_transparency, label: 'doc_transparency – Transparenz', type: string, localized: true }
+          - { name: doc_policy, label: 'doc_policy – Richtlinie', type: string, localized: true }
+          - { name: doc_other, label: 'doc_other – Dokument', type: string, localized: true }
+          - { name: not_translated, label: 'not_translated – Dieser Inhalt liegt noch nicht in Ihr…', type: string, localized: true }
+          - { name: video_notice, label: 'video_notice – Beim Abspielen wird eine Verbindung z…', type: string, localized: true }
+          - { name: video_play, label: 'video_play – Video laden und abspielen', type: string, localized: true }
+          - { name: email, label: 'email – E-Mail', type: string, localized: true }
+          - { name: phone, label: 'phone – Telefon', type: string, localized: true }
+          - { name: address, label: 'address – Anschrift', type: string, localized: true }
+          - { name: contact_form, label: 'contact_form – Kontaktformular', type: string, localized: true }
+          - { name: contact_missing, label: 'contact_missing – Die Kontaktdaten werden in Kürze ergä…', type: string, localized: true }
+          - { name: social, label: 'social – Kanäle', type: string, localized: true }
+          - { name: draft, label: 'draft – Entwurf – nicht öffentlich', type: string, localized: true }
+          - { name: not_found_title, label: 'not_found_title – Seite nicht gefunden', type: string, localized: true }
+          - { name: not_found_text, label: 'not_found_text – Die angeforderte Seite existiert nich…', type: string, localized: true }
+          - { name: gallery_open, label: 'gallery_open – Bild vergrößern', type: string, localized: true }
+          - { name: prev, label: 'prev – Vorheriges Bild', type: string, localized: true }
+          - { name: next, label: 'next – Nächstes Bild', type: string, localized: true }
+          - { name: footer_more, label: 'footer_more – Mehr', type: string, localized: true }
+          - { name: breadcrumb, label: 'breadcrumb – Brotkrumen', type: string, localized: true }
+
+settings:
+  content:
+    merge: true

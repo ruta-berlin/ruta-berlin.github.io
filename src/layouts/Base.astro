@@ -1,0 +1,90 @@
+---
+import '../styles/global.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { getSite, pick, t, asset, LANGS, LOCALES, DEFAULT, type Lang } from '../lib/site'
+
+interface Props {
+  lang: Lang
+  title: string
+  description?: string
+  image?: string
+  noindex?: boolean
+  alternates: Partial<Record<Lang, string>>
+  current?: string
+  draft?: boolean
+  contentLang?: Lang
+}
+const { lang, title, description, image, noindex, alternates, current, draft, contentLang } = Astro.props
+const { site, nav, ui } = await getSite()
+const th = site.theme
+const desc = description || pick(site.description, lang)
+const fullTitle = title && title !== site.name ? `${title} · ${site.name}` : `${site.name} – ${pick(site.tagline, lang)}`
+const og = image || site.og_image
+const abs = (p: string) => new URL(p, Astro.site).href
+const canonical = abs(Astro.url.pathname)
+const base = import.meta.env.BASE_URL
+const radius = { sharp: '2px', soft: '10px', round: '22px' }[th.corners]
+const fam = (f: string, fallback: string) => `'${f}', ${fallback}`
+const vars = `:root{--ink:${th.ink};--paper:${th.paper};--accent:${th.accent};--link:${th.link};` +
+  `--font-heading:${fam(th.heading_font, 'Georgia, serif')};--font-body:${fam(th.body_font, 'system-ui, sans-serif')};--radius:${radius};` +
+  (th.background === 'image' && th.background_image ? `--bg-image:url("${asset(th.background_image)}");` : '') + '}'
+import { createHash } from 'node:crypto'
+const NOSCRIPT_CSS = '.reveal{opacity:1!important;transform:none!important}.nav-panel{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important}'
+const sha = (t: string) => `'sha256-${createHash('sha256').update(t, 'utf8').digest('base64')}'`
+const csp = [
+  "default-src 'self'", "img-src 'self' data:", "media-src 'self'", "font-src 'self'",
+  `style-src 'self' ${sha(vars)} ${sha(NOSCRIPT_CSS)}`, "script-src 'self'", "connect-src 'self'",
+  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+  "object-src 'none'", "base-uri 'self'", "form-action 'self'", "manifest-src 'self'", "worker-src 'none'", 'upgrade-insecure-requests',
+].join('; ')
+---
+<!doctype html>
+<html lang={lang} class={`no-js bg-${th.background}${th.motion ? ' motion' : ''}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {(noindex || draft) && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {LANGS.filter((l) => alternates[l]).map((l) => <link rel="alternate" hreflang={l} href={abs(alternates[l]!)} />)}
+    {alternates[DEFAULT] && <link rel="alternate" hreflang="x-default" href={abs(alternates[DEFAULT]!)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title || site.name} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={LOCALES[lang].replace('-', '_')} />
+    {og && <meta property="og:image" content={abs(asset(og))} />}
+    <meta name="twitter:card" content={og ? 'summary_large_image' : 'summary'} />
+    <meta name="theme-color" content={th.ink} />
+    <link rel="icon" href={site.favicon ? asset(site.favicon) : `${base}favicon.svg`} />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <link rel="stylesheet" href={`${base}fonts/fonts.css`} />
+    <style set:html={vars}></style>
+    <noscript><style set:html={NOSCRIPT_CSS}></style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(ui, 'skip', lang)}</a>
+    {draft && <div class="draft-bar">{t(ui, 'draft', lang)}</div>}
+    <Header lang={lang} site={site} nav={nav} ui={ui} alternates={alternates} current={current} />
+    <main id="main" lang={contentLang && contentLang !== lang ? contentLang : undefined}>
+      <slot />
+    </main>
+    <Footer lang={lang} site={site} nav={nav} ui={ui} alternates={alternates} />
+    <dialog class="lightbox" aria-label={t(ui, 'gallery_open', lang)}>
+      <div class="lb-in"><img alt="" /><p class="lb-cap"></p></div>
+      <button class="lb-close" type="button" aria-label={t(ui, 'close', lang)}>×</button>
+      <button class="lb-prev" type="button" aria-label={t(ui, 'prev', lang)}>←</button>
+      <button class="lb-next" type="button" aria-label={t(ui, 'next', lang)}>→</button>
+    </dialog>
+    <dialog class="videobox" aria-label={t(ui, 'video_play', lang)}>
+      <div class="vb-in"><video controls playsinline preload="none"></video><p class="lb-cap"></p></div>
+      <button class="lb-close" type="button" aria-label={t(ui, 'close', lang)}>×</button>
+    </dialog>
+    <script src="../scripts/site.ts"></script>
+  </body>
+</html>

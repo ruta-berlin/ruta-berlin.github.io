@@ -1,0 +1,31 @@
+---
+import Section from './Section.astro'
+import Head from './Head.astro'
+import { asset, t, type Lang } from '../../lib/site'
+import { embedFor } from '../../lib/video'
+interface Props { b: any; lang: Lang; ui: any }
+const { b, lang, ui } = Astro.props
+const embed = b.url ? embedFor(b.url) : null
+const poster = b.poster ? asset(b.poster) : ''
+---
+{(embed || b.file) && (
+  <Section tone={b.tone} anchor={b.anchor}>
+    <Head eyebrow={b.eyebrow} heading={b.heading} lang={lang} />
+    <div class="video reveal">
+      {b.file ? (
+        <video controls preload="metadata" playsinline poster={poster || undefined} src={asset(b.file)}>
+          <a href={asset(b.file)}>{t(ui, 'download', lang)}</a>
+        </video>
+      ) : (
+        <>
+          {poster && <img class="poster" src={poster} alt="" loading="lazy" />}
+          <div class="consent">
+            <button class="play" type="button" data-embed={embed!.src} data-title={b.heading || b.caption || 'Video'}>{t(ui, 'video_play', lang)}</button>
+            <p>{t(ui, 'video_notice', lang).replace('{provider}', embed!.provider)}</p>
+          </div>
+        </>
+      )}
+    </div>
+    {b.caption && <p class="video-cap">{b.caption}</p>}
+  </Section>
+)}

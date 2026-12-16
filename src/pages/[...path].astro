@@ -1,0 +1,110 @@
+---
+// Eine Route für alle Seiten und Sprachen: /, /en/, /ru/, /<seite>/, /<sammlung>/<eintrag>/.
+import Base from '../layouts/Base.astro'
+import Blocks from '../components/Blocks.astro'
+import Cover from '../components/Cover.astro'
+import Status from '../components/Status.astro'
+import { LANGS, DEFAULT, DETAIL, href, asset, localized, getSite, t, fmtDate, areaSlug, md, type Lang } from '../lib/site'
+import { pageSlugs, enabledModules } from '../lib/links'
+
+export async function getStaticPaths() {
+  const routes: any[] = []
+  const mods = await enabledModules()
+  for (const lang of LANGS) {
+    const prefix = lang === DEFAULT ? '' : lang
+    const join = (...p: string[]) => [prefix, ...p].filter(Boolean).join('/') || undefined
+    const pages = await pageSlugs(lang)
+    for (const p of await localized('pages', lang)) {
+      if (!pages.has(p.slug)) continue
+      const slug = p.slug === 'index' ? '' : p.slug
+      routes.push({ params: { path: join(slug) }, props: { kind: 'page', lang, item: p, link: `/${slug}` } })
+    }
+    for (const coll of ['areas', 'projects', 'news', 'events'] as const) {
+      if (!mods.has(coll)) continue
+      for (const e of await localized(coll, lang))
+        routes.push({ params: { path: join(DETAIL[coll], e.slug) }, props: { kind: coll, lang, item: e, link: `/${DETAIL[coll]}/${e.slug}` } })
+    }
+  }
+  return routes
+}
+
+const { kind, lang, item, link } = Astro.props as { kind: string; lang: Lang; item: any; link: string }
+const { ui } = await getSite()
+const d = item.entry.data
+const bodyHtml = await md(item.entry.body, lang)
+const hasBody = bodyHtml.trim().length > 0
+const alternates = Object.fromEntries(LANGS.map((l) => [l, href(l, link)])) as Record<Lang, string>
+const current = href(lang, link)
+const draft = !d.published
+
+// Brotkrumen: Startseite / Übersichtsseite der Sammlung
+const pagesHere = await localized('pages', lang)
+const titleOf = (slug: string) => pagesHere.find((p) => p.slug === slug)?.entry.data.title
+const parent = kind !== 'page' ? { title: titleOf((DETAIL as any)[kind]) || '', link: href(lang, `/${(DETAIL as any)[kind]}/`) } : null
+
+const sections = kind === 'page' ? d.sections : []
+const startsWithHero = sections.find((s: any) => !s.hidden)?._block === 'hero'
+const isHome = kind === 'page' && item.slug === 'index'
+
+let areaProjects: any[] = [], areaOfProject: any = null
+if (kind === 'areas') areaProjects = (await localized('projects', lang)).filter((p) => areaSlug(p.entry.data.area) === item.slug)
+if (kind === 'projects' && d.area) areaOfProject = (await localized('areas', lang)).find((a) => a.slug === areaSlug(d.area))
+const image = kind === 'page' ? d.seo?.image : d.cover
+---
+<Base lang={lang} title={isHome ? '' : d.seo?.title || d.title} description={d.description || d.summary} image={image}
+  noindex={d.seo?.noindex} alternates={alternates} current={current} draft={draft} contentLang={item.fallback ? item.lang : undefined}>
+  {!(kind === 'page' && startsWithHero) && (
+    <header class="page-head">
+      <div class="wrap">
+        {!isHome && (
+          <nav aria-label={t(ui, 'breadcrumb', lang)}>
+            <ol class="crumbs">
+              <li><a href={href(lang, '/')}>{t(ui, 'home', lang)}</a></li>
+              {parent?.title && <li><a href={parent.link}>{parent.title}</a></li>}
+            </ol>
+          </nav>
+        )}
+        <h1 class="reveal">{d.title}</h1>
+        {(d.description || d.summary) && <p class="lead reveal" data-d=".08">{d.description || d.summary}</p>}
+        {kind !== 'page' && (
+          <div class="entry-meta reveal" data-d=".14">
+            {(kind === 'areas' || kind === 'projects') && <Status value={d.status} ui={ui} lang={lang} />}
+            {kind === 'news' && <time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date, lang)}</time>}
+            {kind === 'events' && <time datetime={d.start.toISOString()}>{fmtDate(d.start, lang, true)}{d.end && ` – ${fmtDate(d.end, lang, true)}`}</time>}
+            {areaOfProject && <a class="textlink" href={href(lang, `/${DETAIL.areas}/${areaOfProject.slug}/`)}>{areaOfProject.entry.data.title}</a>}
+          </div>
+        )}
+        {item.fallback && <p class="notice" lang={lang}>{t(ui, 'not_translated', lang)}</p>}
+      </div>
+    </header>
+  )}
+
+  {kind === 'page' && startsWithHero && item.fallback && <div class="wrap"><p class="notice" lang={lang}>{t(ui, 'not_translated', lang)}</p></div>}
+  {kind === 'page' && <Blocks sections={sections} lang={lang} ui={ui} hasTitle={!startsWithHero} />}
+  {kind === 'page' && hasBody && <section class="section"><div class="wrap"><div class="prose narrow" set:html={bodyHtml} /></div></section>}
+
+  {kind !== 'page' && (
+    <div class="wrap">
+      {kind !== 'events' || d.cover ? <figure class="entry-cover reveal"><Cover src={d.cover} seed={item.slug} eager /></figure> : null}
+      <div class="entry-body">
+        {hasBody ? <div class="prose" set:html={bodyHtml} /> : <div class="prose">{d.summary && <p>{d.summary}</p>}</div>}
+        <aside>
+          <dl>
+            {kind === 'events' && <div><dt>{t(ui, 'date', lang)}</dt><dd>{fmtDate(d.start, lang, true)}{d.end && <><br />– {fmtDate(d.end, lang, true)}</>}</dd></div>}
+            {kind === 'events' && d.location && <div><dt>{t(ui, 'location', lang)}</dt><dd>{d.location}</dd></div>}
+            {kind === 'events' && d.online && <div><dt>{t(ui, 'online', lang)}</dt><dd><a class="textlink" href={d.online}>{t(ui, 'open_link', lang)}</a></dd></div>}
+            {kind === 'events' && d.registration && <div><dd><a class="btn" href={d.registration}>{t(ui, 'register', lang)}</a></dd></div>}
+            {kind === 'projects' && d.link && <div><dt>{t(ui, 'website', lang)}</dt><dd><a class="textlink" href={d.link}>{d.link.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></dd></div>}
+            {parent && <div><dd><a class="textlink" href={parent.link}>← {t(ui, 'back', lang)}</a></dd></div>}
+          </dl>
+        </aside>
+      </div>
+      {kind === 'projects' && d.gallery?.length > 0 && (
+        <div class="gallery pb-space">
+          {d.gallery.map((g: string, n: number) => <figure><button type="button" data-full={asset(g)} aria-label={`${t(ui, 'gallery_open', lang)} ${n + 1}`}><img src={asset(g)} alt="" loading="lazy" /></button></figure>)}
+        </div>
+      )}
+    </div>
+  )}
+  {kind === 'areas' && areaProjects.length > 0 && <Blocks sections={[{ _block: 'list', collection: 'projects', heading: titleOf('projects') || '', tone: 'tint' }]} lang={lang} ui={ui} hasTitle />}
+</Base>

@@ -1,0 +1,30 @@
+---
+import Section from './Section.astro'
+import Head from './Head.astro'
+import { href, asset, md, isExternal, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang }
+const { b, lang } = Astro.props
+const H = b.heading ? 'h3' : 'h2'
+const items = (b.items || []).filter((i: any) => i.title)
+const html = await Promise.all(items.map((i: any) => md(i.text, lang)))
+---
+<Section tone={b.tone} anchor={b.anchor}>
+  <Head eyebrow={b.eyebrow} heading={b.heading} intro={b.intro} lang={lang} />
+  {b.style === 'steps' ? (
+    <ol class="steps">
+      {items.map((i: any, n: number) => <li class="reveal" data-d={n * 0.08}><H>{i.title}</H><div set:html={html[n]} /></li>)}
+    </ol>
+  ) : (
+    <div class="cards">
+      {items.map((i: any, n: number) => (
+        <article class="card reveal" data-d={(n % 4) * 0.06}>
+          {i.image && <div class="thumb"><img src={asset(i.image)} alt="" loading="lazy" decoding="async" /></div>}
+          <span class="num">{String(n + 1).padStart(2, '0')}</span>
+          {i.link && <span class="go" aria-hidden="true">↗</span>}
+          <H>{i.link ? <a class="stretch" href={href(lang, i.link)} target={isExternal(i.link) ? '_blank' : undefined}>{i.title}</a> : i.title}</H>
+          <div set:html={html[n]} />
+        </article>
+      ))}
+    </div>
+  )}
+</Section>

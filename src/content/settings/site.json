@@ -1,0 +1,48 @@
+{
+  "name": "RUTA",
+  "logo": "",
+  "logo_alt": "RUTA",
+  "favicon": "",
+  "tagline": {
+    "de": "Bildung, Forschung und Technologie aus Berlin",
+    "en": "Education, research and technology from Berlin",
+    "ru": "Образование, исследования и технологии из Берлина"
+  },
+  "description": {
+    "de": "RUTA ist eine Non-Profit-Organisation in Berlin für Bildung, Forschung und Technologie – mit Schwerpunkten auf künstlicher Intelligenz, kreativer Bildung, Medien und offener Zusammenarbeit.",
+    "en": "RUTA is a non-profit organisation in Berlin for education, research and technology, focusing on artificial intelligence, creative education, media and open collaboration.",
+    "ru": "RUTA — некоммерческая организация в Берлине в сфере образования, исследований и технологий: искусственный интеллект, творческое образование, медиа и открытое сотрудничество."
+  },
+  "og_image": "",
+  "theme": {
+    "ink": "#0b1424",
+    "paper": "#f5f2ea",
+    "accent": "#c8f03c",
+    "link": "#2846d8",
+    "heading_font": "Source Serif 4",
+    "body_font": "Inter",
+    "background": "grid",
+    "background_image": "",
+    "corners": "soft",
+    "motion": true
+  },
+  "contact": {
+    "email": "rutaverein@gmail.com",
+    "phone": "",
+    "address": "",
+    "form_url": ""
+  },
+  "social": [],
+  "modules": {
+    "areas": true,
+    "projects": true,
+    "news": true,
+    "events": true,
+    "documents": true
+  },
+  "footer_note": {
+    "de": "RUTA · Berlin · Bildung, Forschung und Technologie",
+    "en": "RUTA · Berlin · Education, research and technology",
+    "ru": "RUTA · Берлин · Образование, исследования и технологии"
+  }
+}

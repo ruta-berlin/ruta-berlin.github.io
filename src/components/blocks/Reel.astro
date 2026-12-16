@@ -1,0 +1,27 @@
+---
+// Videogalerie (Showreel): eigene Videodateien mit Vorschaubild, Wiedergabe in einem Fenster.
+// Keine Drittanbieter – Videos werden von dieser Website ausgeliefert.
+import Section from './Section.astro'
+import Head from './Head.astro'
+import fs from 'node:fs'
+import { asset, t, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang; ui: any }
+const { b, lang, ui } = Astro.props
+// Nur Videos zeigen, deren Datei im Repository liegt (z. B. bevor die Medien aus dem Entwurf übernommen sind)
+const exists = (p: string) => !p.startsWith('/uploads/') || fs.existsSync('public' + p)
+const videos = (b.videos || []).filter((v: any) => v.file && exists(v.file)).map((v: any) => ({ ...v, poster: v.poster && exists(v.poster) ? v.poster : '' }))
+const portrait = b.format === 'portrait'
+---
+{videos.length > 0 && (
+  <Section tone={b.tone} anchor={b.anchor}>
+    <Head eyebrow={b.eyebrow} heading={b.heading} intro={b.intro} lang={lang} />
+    <div class={`reel ${portrait ? 'portrait' : ''}`}>
+      {videos.map((v: any, n: number) => (
+        <button type="button" class="reel-item reveal" data-d={(n % 4) * 0.05} data-video={asset(v.file)} data-title={v.title || ''}>
+          {v.poster ? <img src={asset(v.poster)} alt="" loading="lazy" decoding="async" /> : <span class="reel-ph" aria-hidden="true"></span>}
+          <span class="reel-meta"><span class="reel-play" aria-hidden="true"></span>{v.title || `${String(n + 1).padStart(2, '0')}`}<span class="sr-only"> – {t(ui, 'video_play', lang)}</span></span>
+        </button>
+      ))}
+    </div>
+  </Section>
+)}

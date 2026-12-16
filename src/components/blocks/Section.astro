@@ -1,0 +1,9 @@
+---
+// Rahmen für jeden Baustein: Hintergrund (tone), Anker und Einblenden.
+interface Props { tone?: string; anchor?: string; class?: string }
+const { tone, anchor, class: cls = '' } = Astro.props
+const toneCls = { dark: 'dark', tint: 'tint', accent: 'accent-bg' }[tone || ''] || ''
+---
+<section class={`section ${toneCls} ${cls}`.trim()} id={anchor || undefined}>
+  <div class="wrap"><slot /></div>
+</section>

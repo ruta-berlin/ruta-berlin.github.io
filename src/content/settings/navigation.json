@@ -1,0 +1,114 @@
+{
+  "main": [
+    {
+      "label": {
+        "de": "Über uns",
+        "en": "About",
+        "ru": "О нас"
+      },
+      "link": "/about/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Bereiche",
+        "en": "Areas",
+        "ru": "Направления"
+      },
+      "link": "/areas/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Projekte",
+        "en": "Projects",
+        "ru": "Проекты"
+      },
+      "link": "/projects/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Aktuelles",
+        "en": "News",
+        "ru": "Новости"
+      },
+      "link": "/news/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Termine",
+        "en": "Events",
+        "ru": "Мероприятия"
+      },
+      "link": "/events/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Mitmachen",
+        "en": "Get involved",
+        "ru": "Участвовать"
+      },
+      "link": "/volunteer/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Kontakt",
+        "en": "Contact",
+        "ru": "Контакты"
+      },
+      "link": "/contact/",
+      "visible": true
+    }
+  ],
+  "footer": [
+    {
+      "label": {
+        "de": "Arbeiten",
+        "en": "Work",
+        "ru": "Работы"
+      },
+      "link": "/showreel/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Zusammenarbeit",
+        "en": "Cooperation",
+        "ru": "Сотрудничество"
+      },
+      "link": "/cooperation/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Dokumente & Berichte",
+        "en": "Documents & reports",
+        "ru": "Документы и отчёты"
+      },
+      "link": "/documents/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Impressum",
+        "en": "Legal notice",
+        "ru": "Impressum"
+      },
+      "link": "/impressum/",
+      "visible": true
+    },
+    {
+      "label": {
+        "de": "Datenschutz",
+        "en": "Privacy",
+        "ru": "Конфиденциальность"
+      },
+      "link": "/privacy/",
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Sicherheitsupdates für Actions und npm-Pakete als Pull Request (nichts wird automatisch übernommen)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3

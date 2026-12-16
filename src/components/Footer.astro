@@ -1,0 +1,37 @@
+---
+import LangSwitch from './LangSwitch.astro'
+import { href, pick, t, type Lang } from '../lib/site'
+import { visibleLinks } from '../lib/links'
+interface Props { lang: Lang; site: any; nav: any; ui: any; alternates: Partial<Record<Lang, string>> }
+const { lang, site, nav, ui, alternates } = Astro.props
+const main = await visibleLinks(nav.main, lang)
+const footer = await visibleLinks(nav.footer, lang)
+const c = site.contact
+const year = new Date().getFullYear()
+---
+<footer class="site-footer dark">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <p class="footer-word" aria-hidden="true">{site.name}<span>.</span></p>
+        <p>{pick(site.tagline, lang)}</p>
+      </div>
+      <div>
+        <h2>{site.name}</h2>
+        <ul>{main.map((i) => <li><a href={href(lang, i.link)}>{pick(i.label, lang)}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2>{t(ui, 'footer_more', lang)}</h2>
+        <ul>
+          {c.email && <li><a href={`mailto:${c.email}`}>{c.email}</a></li>}
+          {site.social.filter((s: any) => s.url).map((s: any) => <li><a href={s.url}>{s.platform}</a></li>)}
+          {footer.map((i) => <li><a href={href(lang, i.link)}>{pick(i.label, lang)}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} {pick(site.footer_note, lang)}</span>
+      <LangSwitch lang={lang} alternates={alternates} label={t(ui, 'language', lang)} />
+    </div>
+  </div>
+</footer>

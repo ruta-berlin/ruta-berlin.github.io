@@ -1,0 +1,11 @@
+---
+import { href, isExternal, type Lang } from '../../lib/site'
+interface Props { buttons?: { label: string; link: string; style: string }[] | null; lang: Lang }
+const { buttons, lang } = Astro.props
+const list = (buttons || []).filter((b) => b.label && b.link)
+---
+{list.length > 0 && (
+  <div class="btns">
+    {list.map((b) => <a class={`btn ${b.style === 'ghost' ? 'ghost' : b.style === 'accent' ? 'accent' : ''}`} href={href(lang, b.link)} target={isExternal(b.link) ? '_blank' : undefined}>{b.label}</a>)}
+  </div>
+)}

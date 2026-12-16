@@ -1,0 +1,22 @@
+---
+// Platzhalter-Titelbild, wenn im CMS kein Bild gewählt ist: abstraktes Muster, abgeleitet vom Namen des Eintrags.
+import { asset } from '../lib/site'
+interface Props { src?: string; seed: string; alt?: string; eager?: boolean }
+const { src, seed, alt = '', eager = false } = Astro.props
+let h = 2166136261
+for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0
+const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0), (h % 1000) / 1000)
+const kind = Math.floor(rnd() * 3)
+const n = 7 + Math.floor(rnd() * 6)
+const cx = 220 + rnd() * 360, cy = 120 + rnd() * 260
+---
+{src ? <img src={asset(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" /> : (
+  <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
+    <rect width="800" height="500" fill="var(--ink)" />
+    {kind === 0 && Array.from({ length: n }, (_, i) => <circle cx={cx} cy={cy} r={40 + i * 46} fill="none" stroke="var(--paper)" stroke-opacity={0.08 + (i % 3) * 0.05} />)}
+    {kind === 1 && Array.from({ length: n * 2 }, (_, i) => <line x1={i * 64 - 200} y1="520" x2={i * 64 + 120} y2="-20" stroke="var(--paper)" stroke-opacity={0.07 + (i % 4) * 0.03} />)}
+    {kind === 2 && Array.from({ length: n }, (_, i) => <rect x={cx - 30 - i * 34} y={cy - 20 - i * 22} width={60 + i * 68} height={40 + i * 44} rx="4" fill="none" stroke="var(--paper)" stroke-opacity={0.06 + (i % 3) * 0.05} />)}
+    <circle cx={cx} cy={cy} r="14" fill="var(--accent)" />
+    <circle cx={cx} cy={cy} r="64" fill="none" stroke="var(--accent)" stroke-opacity=".6" />
+  </svg>
+)}

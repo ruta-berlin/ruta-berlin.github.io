@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro'
+import { getSite, t, href } from '../lib/site'
+const { ui } = await getSite()
+const lang = 'de'
+---
+<Base lang={lang} title={t(ui, 'not_found_title', lang)} noindex alternates={{}}>
+  <header class="page-head"><div class="wrap">
+    <p class="eyebrow">404</p>
+    <h1>{t(ui, 'not_found_title', 'de')}</h1>
+    <p class="lead">{t(ui, 'not_found_text', 'de')}<br /><span lang="en">{t(ui, 'not_found_text', 'en')}</span><br /><span lang="ru">{t(ui, 'not_found_text', 'ru')}</span></p>
+    <div class="btns"><a class="btn" href={href('de', '/')}>{t(ui, 'home', 'de')}</a><a class="btn ghost" href={href('en', '/')} lang="en">Home</a><a class="btn ghost" href={href('ru', '/')} lang="ru">Главная</a></div>
+  </div></header>
+</Base>

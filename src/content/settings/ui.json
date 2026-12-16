@@ -1,0 +1,247 @@
+{
+  "skip": {
+    "de": "Zum Inhalt springen",
+    "en": "Skip to content",
+    "ru": "Перейти к содержимому"
+  },
+  "menu": {
+    "de": "Menü",
+    "en": "Menu",
+    "ru": "Меню"
+  },
+  "close": {
+    "de": "Schließen",
+    "en": "Close",
+    "ru": "Закрыть"
+  },
+  "language": {
+    "de": "Sprache",
+    "en": "Language",
+    "ru": "Язык"
+  },
+  "home": {
+    "de": "Startseite",
+    "en": "Home",
+    "ru": "Главная"
+  },
+  "read_more": {
+    "de": "Mehr erfahren",
+    "en": "Learn more",
+    "ru": "Подробнее"
+  },
+  "all": {
+    "de": "Alle anzeigen",
+    "en": "View all",
+    "ru": "Показать все"
+  },
+  "back": {
+    "de": "Zurück zur Übersicht",
+    "en": "Back to overview",
+    "ru": "Назад к обзору"
+  },
+  "status_active": {
+    "de": "Aktiv",
+    "en": "Active",
+    "ru": "Работает"
+  },
+  "status_building": {
+    "de": "Im Aufbau",
+    "en": "In development",
+    "ru": "В разработке"
+  },
+  "status_planned": {
+    "de": "Geplant",
+    "en": "Planned",
+    "ru": "Планируется"
+  },
+  "status_completed": {
+    "de": "Abgeschlossen",
+    "en": "Completed",
+    "ru": "Завершён"
+  },
+  "upcoming": {
+    "de": "Kommende Termine",
+    "en": "Upcoming events",
+    "ru": "Предстоящие мероприятия"
+  },
+  "past": {
+    "de": "Vergangene Termine",
+    "en": "Past events",
+    "ru": "Прошедшие мероприятия"
+  },
+  "online": {
+    "de": "Online",
+    "en": "Online",
+    "ru": "Онлайн"
+  },
+  "register": {
+    "de": "Zur Anmeldung",
+    "en": "Register",
+    "ru": "Регистрация"
+  },
+  "location": {
+    "de": "Ort",
+    "en": "Location",
+    "ru": "Место"
+  },
+  "date": {
+    "de": "Datum",
+    "en": "Date",
+    "ru": "Дата"
+  },
+  "area": {
+    "de": "Bereich",
+    "en": "Area",
+    "ru": "Направление"
+  },
+  "website": {
+    "de": "Website",
+    "en": "Website",
+    "ru": "Сайт"
+  },
+  "download": {
+    "de": "Herunterladen",
+    "en": "Download",
+    "ru": "Скачать"
+  },
+  "open_link": {
+    "de": "Öffnen",
+    "en": "Open",
+    "ru": "Открыть"
+  },
+  "empty_projects": {
+    "de": "Projekte werden hier veröffentlicht, sobald sie starten.",
+    "en": "Projects will be published here as soon as they start.",
+    "ru": "Проекты появятся здесь, как только они начнутся."
+  },
+  "empty_news": {
+    "de": "Noch keine Meldungen – neue Beiträge erscheinen hier.",
+    "en": "No news yet – new posts will appear here.",
+    "ru": "Новостей пока нет — новые публикации появятся здесь."
+  },
+  "empty_events": {
+    "de": "Derzeit sind keine Termine angekündigt.",
+    "en": "No events are currently announced.",
+    "ru": "Сейчас мероприятия не запланированы."
+  },
+  "empty_documents": {
+    "de": "Satzung, Tätigkeits- und Finanzberichte werden hier veröffentlicht, sobald sie vorliegen.",
+    "en": "Statutes, activity and financial reports will be published here once available.",
+    "ru": "Устав, отчёты о деятельности и финансовые отчёты будут опубликованы здесь, как только они будут готовы."
+  },
+  "doc_statute": {
+    "de": "Satzung",
+    "en": "Statutes",
+    "ru": "Устав"
+  },
+  "doc_report": {
+    "de": "Tätigkeitsbericht",
+    "en": "Activity report",
+    "ru": "Отчёт о деятельности"
+  },
+  "doc_finance": {
+    "de": "Finanzbericht",
+    "en": "Financial report",
+    "ru": "Финансовый отчёт"
+  },
+  "doc_transparency": {
+    "de": "Transparenz",
+    "en": "Transparency",
+    "ru": "Прозрачность"
+  },
+  "doc_policy": {
+    "de": "Richtlinie",
+    "en": "Policy",
+    "ru": "Положение"
+  },
+  "doc_other": {
+    "de": "Dokument",
+    "en": "Document",
+    "ru": "Документ"
+  },
+  "not_translated": {
+    "de": "Dieser Inhalt liegt noch nicht in Ihrer Sprache vor und wird im Original angezeigt.",
+    "en": "This content is not yet available in your language and is shown in the original.",
+    "ru": "Этот материал ещё не переведён и показан на языке оригинала."
+  },
+  "video_notice": {
+    "de": "Beim Abspielen wird eine Verbindung zu {provider} hergestellt; dabei werden Daten wie Ihre IP-Adresse übertragen. Details in der Datenschutzerklärung.",
+    "en": "Playing the video connects to {provider}, which receives data such as your IP address. See the privacy policy.",
+    "ru": "При воспроизведении устанавливается соединение с {provider}, которому передаются данные, например ваш IP-адрес. Подробнее — в политике конфиденциальности."
+  },
+  "video_play": {
+    "de": "Video laden und abspielen",
+    "en": "Load and play video",
+    "ru": "Загрузить и воспроизвести видео"
+  },
+  "email": {
+    "de": "E-Mail",
+    "en": "Email",
+    "ru": "Эл. почта"
+  },
+  "phone": {
+    "de": "Telefon",
+    "en": "Phone",
+    "ru": "Телефон"
+  },
+  "address": {
+    "de": "Anschrift",
+    "en": "Address",
+    "ru": "Адрес"
+  },
+  "contact_form": {
+    "de": "Kontaktformular",
+    "en": "Contact form",
+    "ru": "Форма обратной связи"
+  },
+  "contact_missing": {
+    "de": "Die Kontaktdaten werden in Kürze ergänzt.",
+    "en": "Contact details will be added shortly.",
+    "ru": "Контактные данные скоро появятся."
+  },
+  "social": {
+    "de": "Kanäle",
+    "en": "Channels",
+    "ru": "Соцсети"
+  },
+  "draft": {
+    "de": "Entwurf – nicht öffentlich",
+    "en": "Draft – not public",
+    "ru": "Черновик — не опубликован"
+  },
+  "not_found_title": {
+    "de": "Seite nicht gefunden",
+    "en": "Page not found",
+    "ru": "Страница не найдена"
+  },
+  "not_found_text": {
+    "de": "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+    "en": "The requested page does not exist or has moved.",
+    "ru": "Запрошенная страница не существует или была перемещена."
+  },
+  "gallery_open": {
+    "de": "Bild vergrößern",
+    "en": "Enlarge image",
+    "ru": "Увеличить изображение"
+  },
+  "prev": {
+    "de": "Vorheriges Bild",
+    "en": "Previous image",
+    "ru": "Предыдущее изображение"
+  },
+  "next": {
+    "de": "Nächstes Bild",
+    "en": "Next image",
+    "ru": "Следующее изображение"
+  },
+  "breadcrumb": {
+    "de": "Brotkrumen",
+    "en": "Breadcrumb",
+    "ru": "Навигационная цепочка"
+  },
+  "footer_more": {
+    "de": "Mehr",
+    "en": "More",
+    "ru": "Ещё"
+  }
+}

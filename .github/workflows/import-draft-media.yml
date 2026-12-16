@@ -1,0 +1,42 @@
+# Einmalig manuell starten (Actions → „Medien aus dem Entwurf übernehmen“ → Run workflow).
+# Lädt die Videos und Bilder des bisherigen Entwurfs herunter und legt einen Pull Request zur Freigabe an.
+name: Medien aus dem Entwurf übernehmen
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_url:
+        description: Adresse des Entwurfs
+        default: https://radiant-puffpuff-c10c9d.netlify.app
+
+permissions: {}
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Medien herunterladen
+        env:
+          DRAFT_URL: ${{ inputs.draft_url }}
+        run: node scripts/import-draft-media.mjs
+      - name: Zweig und Pull Request anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c import/entwurf-medien
+          git add public/uploads src/content/pages
+          git commit -m "Medien aus dem Entwurf übernommen, Seite „Arbeiten“ veröffentlicht"
+          git push -u origin import/entwurf-medien
+          gh pr create --title "Medien aus dem Entwurf übernehmen" --body "Videos und Bilder aus dem bisherigen Entwurf. Ändert geschützte Pfade (Videos): nur der Inhaber kann zusammenführen." \
+            || echo "Pull Request bitte manuell anlegen: Zweig import/entwurf-medien (Einstellung 'Allow GitHub Actions to create pull requests' ist aus)."

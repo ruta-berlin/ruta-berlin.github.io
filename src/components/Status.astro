@@ -1,0 +1,6 @@
+---
+import { t, type Lang } from '../lib/site'
+interface Props { value: string; ui: any; lang: Lang }
+const { value, ui, lang } = Astro.props
+---
+<span class={`status ${value}`}>{t(ui, `status_${value}`, lang)}</span>

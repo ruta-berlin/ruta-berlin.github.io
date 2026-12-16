@@ -1,0 +1,24 @@
+---
+import Section from './Section.astro'
+import Head from './Head.astro'
+import Status from '../Status.astro'
+import { localized, href, DETAIL, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang; ui: any }
+const { b, lang, ui } = Astro.props
+const H = b.heading ? 'h3' : 'h2'
+const areas = (await localized('areas', lang)).sort((a, z) => a.entry.data.order - z.entry.data.order)
+---
+<Section tone={b.tone} anchor={b.anchor}>
+  <Head eyebrow={b.eyebrow} heading={b.heading} intro={b.intro} lang={lang} />
+  <div class="cards">
+    {areas.map((a, n) => (
+      <article class="card reveal" data-d={(n % 4) * 0.06} lang={a.fallback ? a.lang : undefined}>
+        <span class="num">{String(n + 1).padStart(2, '0')} / {String(areas.length).padStart(2, '0')}</span>
+        <span class="go" aria-hidden="true">↗</span>
+        <H><a class="stretch" href={href(lang, `/${DETAIL.areas}/${a.slug}/`)}>{a.entry.data.title}</a></H>
+        <p>{a.entry.data.summary}</p>
+        <Status value={a.entry.data.status} ui={ui} lang={lang} />
+      </article>
+    ))}
+  </div>
+</Section>

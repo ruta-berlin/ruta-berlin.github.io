@@ -1,0 +1,20 @@
+---
+import Section from './Section.astro'
+import { md, asset, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang }
+const { b, lang } = Astro.props
+const body = await md(b.body, lang)
+const img = b.image ? asset(b.image) : ''
+const cls = img ? `with-image ${b.layout === 'image-left' ? 'image-left' : ''}` : ''
+---
+<Section tone={b.tone} anchor={b.anchor}>
+  <div class={`text-grid ${cls}`}>
+    <div class="reveal">
+      {b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}
+      {b.heading && <h2>{b.heading}</h2>}
+      {img && <div class="prose" set:html={body} />}
+    </div>
+    {img ? <figure class="reveal" data-d=".1"><img src={img} alt={b.image_alt} loading="lazy" decoding="async" /></figure>
+         : <div class="prose reveal" data-d=".1" set:html={body} />}
+  </div>
+</Section>

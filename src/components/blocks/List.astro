@@ -1,0 +1,72 @@
+---
+// Liste aus einer Sammlung: Projekte (Karten), Aktuelles, Termine, Dokumente (Zeilen).
+import Section from './Section.astro'
+import Head from './Head.astro'
+import Status from '../Status.astro'
+import Cover from '../Cover.astro'
+import { localized, href, asset, t, fmtDate, DETAIL, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang; ui: any }
+const { b, lang, ui } = Astro.props
+const H = b.heading ? 'h3' : 'h2'
+const coll = b.collection as 'projects' | 'news' | 'events' | 'documents'
+const now = Date.now()
+let items: any[] = await localized(coll, lang)
+if (coll === 'projects') items.sort((a, z) => a.entry.data.order - z.entry.data.order || a.entry.data.title.localeCompare(z.entry.data.title))
+if (coll === 'news') items.sort((a, z) => +z.entry.data.date - +a.entry.data.date)
+if (coll === 'documents') items.sort((a, z) => +(z.entry.data.date || 0) - +(a.entry.data.date || 0))
+if (coll === 'events') {
+  const end = (e: any) => +(e.entry.data.end || e.entry.data.start) + 86_400_000
+  const show = b.show || 'upcoming'
+  if (show === 'upcoming') items = items.filter((e) => end(e) >= now).sort((a, z) => +a.entry.data.start - +z.entry.data.start)
+  else if (show === 'past') items = items.filter((e) => end(e) < now).sort((a, z) => +z.entry.data.start - +a.entry.data.start)
+  else items.sort((a, z) => +z.entry.data.start - +a.entry.data.start)
+}
+const total = items.length
+if (b.limit) items = items.slice(0, b.limit)
+const link = (slug: string) => href(lang, `/${(DETAIL as any)[coll]}/${slug}/`)
+const emptyKey = `empty_${coll}`
+---
+<Section tone={b.tone} anchor={b.anchor}>
+  <Head eyebrow={b.eyebrow} heading={b.heading} intro={b.intro} lang={lang} />
+  {items.length === 0 ? <p class="empty reveal">{t(ui, emptyKey, lang)}</p> : coll === 'projects' ? (
+    <div class="cards">
+      {items.map((p, n) => (
+        <article class="card reveal" data-d={(n % 3) * 0.06} lang={p.fallback ? p.lang : undefined}>
+          <div class="thumb"><Cover src={p.entry.data.cover} seed={p.slug} /></div>
+          <Status value={p.entry.data.status} ui={ui} lang={lang} />
+          <H><a class="stretch" href={link(p.slug)}>{p.entry.data.title}</a></H>
+          <p>{p.entry.data.summary}</p>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <div class="rows">
+      {items.map((e) => {
+        const d = e.entry.data
+        if (coll === 'documents') {
+          const target = d.file ? asset(d.file) : d.link
+          return (
+            <div class="row reveal" lang={e.fallback ? e.lang : undefined}>
+              <span class="when">{fmtDate(d.date, lang) || '—'}</span>
+              <div><span class="badge">{t(ui, `doc_${d.category}`, lang)}</span><H>{d.title}</H>{d.summary && <p>{d.summary}</p>}</div>
+              {target && <a class="textlink side" href={target} download={d.file ? '' : undefined}>{d.file ? t(ui, 'download', lang) : t(ui, 'open_link', lang)}<span class="sr-only">: {d.title}</span></a>}
+            </div>
+          )
+        }
+        const when = coll === 'events' ? fmtDate(d.start, lang, true) : fmtDate(d.date, lang)
+        return (
+          <article class="row reveal" lang={e.fallback ? e.lang : undefined}>
+            <span class="when">{when}</span>
+            <div>
+              <H><a class="stretch" href={link(e.slug)}>{d.title}</a></H>
+              {d.summary && <p>{d.summary}</p>}
+              {coll === 'events' && (d.location || d.online) && <p class="meta">{[d.location, d.online ? t(ui, 'online', lang) : ''].filter(Boolean).join(' · ')}</p>}
+            </div>
+            <span class="side" aria-hidden="true">↗</span>
+          </article>
+        )
+      })}
+    </div>
+  )}
+  {b.more_link && total > items.length && <p class="more reveal"><a class="textlink" href={href(lang, b.more_link)}>{t(ui, 'all', lang)} ({total})</a></p>}
+</Section>

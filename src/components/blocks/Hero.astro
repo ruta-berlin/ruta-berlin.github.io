@@ -1,0 +1,26 @@
+---
+import Mark from '../Mark.astro'
+import Buttons from './Buttons.astro'
+import { md, asset, localized, pick, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang; first: boolean }
+const { b, lang, first } = Astro.props
+const heading = (await md(b.heading, lang)).replace(/^<p>|<\/p>\s*$/g, '')
+const areas = (await localized('areas', lang)).sort((a, z) => a.entry.data.order - z.entry.data.order)
+const tone = { dark: 'dark', tint: 'tint', accent: 'accent-bg' }[b.tone as string] || ''
+const Tag = first ? 'h1' : 'h2'
+---
+<section class={`hero ${tone}`} id={b.anchor || undefined}>
+  {!b.image && <Mark size="hero" class="hero-mark" />}
+  <div class="wrap">
+    <div class="hero-in">
+      <div class="reveal">
+        {b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}
+        <Tag set:html={heading} />
+        {b.text && <div class="lead" set:html={await md(b.text, lang)} />}
+        <Buttons buttons={b.buttons} lang={lang} />
+      </div>
+      {b.image && <figure class="hero-figure reveal" data-d=".15"><img src={asset(b.image)} alt="" fetchpriority="high" /></figure>}
+    </div>
+    {areas.length > 0 && <p class="hero-meta reveal" data-d=".3" aria-hidden="true">{areas.map((a) => <span>{a.entry.data.title}</span>)}</p>}
+  </div>
+</section>

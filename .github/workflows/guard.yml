@@ -1,0 +1,31 @@
+# Schutzregeln für jeden Pull Request – unabhängig von Zweigname und Absender.
+# pull_request_target: Workflow, Skript und agent/policy.json kommen aus dem Hauptzweig, NICHT aus dem
+# Pull Request. Der Code des Pull Requests wird nur als Daten gelesen (git diff/show), nie ausgeführt,
+# nichts wird installiert. Ein Pull Request kann diese Prüfung daher weder ändern noch umgehen.
+name: Schutzregeln
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Änderungen des Pull Requests holen (nur lesen)
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "+refs/pull/${PR}/head:refs/remotes/pr/head"
+      - name: Schutzregeln prüfen
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/manager-guard.mjs "$BASE" refs/remotes/pr/head

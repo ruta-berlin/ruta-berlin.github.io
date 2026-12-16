@@ -1,0 +1,13 @@
+---
+import Section from './Section.astro'
+import Buttons from './Buttons.astro'
+import { md, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang }
+const { b, lang } = Astro.props
+---
+<Section tone={b.tone || 'dark'} anchor={b.anchor}>
+  <div class="cta-box reveal">
+    <div>{b.heading && <h2>{b.heading}</h2>}{b.text && <div class="lead" set:html={await md(b.text, lang)} />}</div>
+    <Buttons buttons={b.buttons} lang={lang} />
+  </div>
+</Section>

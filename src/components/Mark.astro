@@ -1,0 +1,32 @@
+---
+// Bildmarke von RUTA: vier Blütenblätter (Raute, lat. Ruta) um einen Kern. Eigene Gestaltung, frei veränderbar.
+interface Props { size?: 'small' | 'hero'; class?: string }
+const { size = 'small', class: cls } = Astro.props
+---
+{size === 'small' ? (
+  <svg viewBox="0 0 64 64" aria-hidden="true" class={cls}>
+    <g fill="currentColor">
+      <path d="M32 4c7 7 7 17 0 24-7-7-7-17 0-24z" /><path d="M60 32c-7 7-17 7-24 0 7-7 17-7 24 0z" />
+      <path d="M32 60c-7-7-7-17 0-24 7 7 7 17 0 24z" /><path d="M4 32c7-7 17-7 24 0-7 7-17 7-24 0z" />
+    </g>
+    <circle cx="32" cy="32" r="3.2" fill="var(--accent)" />
+  </svg>
+) : (
+  <svg viewBox="0 0 600 600" aria-hidden="true" class={cls}>
+    <g class="spin" fill="none" stroke-width="1">
+      <circle class="orbit" cx="300" cy="300" r="290" />
+      <circle class="orbit" cx="300" cy="300" r="214" stroke-dasharray="2 10" />
+      <circle class="orbit" cx="300" cy="300" r="140" />
+      <circle cx="300" cy="10" r="5" fill="var(--ink)" />
+      <circle cx="514" cy="300" r="4" fill="var(--accent)" stroke="var(--ink)" />
+      <circle cx="160" cy="300" r="3" fill="var(--ink)" />
+    </g>
+    <g class="pulse">
+      <path class="petal" d="M300 130c52 52 52 118 0 170-52-52-52-118 0-170z" />
+      <path class="core" d="M470 300c-52 52-118 52-170 0 52-52 118-52 170 0z" />
+      <path class="petal" d="M300 470c-52-52-52-118 0-170 52 52 52 118 0 170z" />
+      <path class="core" d="M130 300c52-52 118-52 170 0-52 52-118 52-170 0z" />
+      <circle cx="300" cy="300" r="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+    </g>
+  </svg>
+)}

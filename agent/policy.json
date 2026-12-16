@@ -1,0 +1,67 @@
+{
+  "$comment": "Regeln für jeden Pull Request (Menschen und Agenten, z. B. künftiger RUTA Manager). Durchgesetzt von scripts/manager-guard.mjs über .github/workflows/guard.yml – immer in der Fassung des Hauptzweigs. Alles, was nicht unter allowed_paths steht, ist gesperrt.",
+  "version": 2,
+  "allowed_paths": [
+    "src/content/pages/**",
+    "src/content/areas/**",
+    "src/content/projects/**",
+    "src/content/news/**",
+    "src/content/events/**",
+    "src/content/documents/**",
+    "src/content/settings/ui.json",
+    "public/uploads/images/**",
+    "public/uploads/documents/**"
+  ],
+  "owner_only_paths": [
+    ".github/**",
+    ".pages.yml",
+    "agent/**",
+    "astro.config.mjs",
+    "package.json",
+    "package-lock.json",
+    "scripts/**",
+    "src/components/**",
+    "src/layouts/**",
+    "src/lib/**",
+    "src/pages/**",
+    "src/middleware.ts",
+    "src/content.config.ts",
+    "src/content/settings/site.json",
+    "src/content/settings/navigation.json",
+    ".secrets.baseline",
+    "SECURITY.md",
+    "README.md",
+    "tests/**",
+    "public/fonts/**",
+    "public/favicon.svg",
+    "src/scripts/**",
+    "src/styles/**",
+    "public/uploads/videos/**"
+  ],
+  "max_file_bytes": 5242880,
+  "max_changed_files": 60,
+  "forbid_deletions_outside": [
+    "public/uploads/**"
+  ],
+  "secret_patterns": [
+    "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    "ghp_[A-Za-z0-9]{30,}",
+    "github_pat_[A-Za-z0-9_]{40,}",
+    "sk-[A-Za-z0-9_-]{32,}",
+    "AIza[0-9A-Za-z_-]{35}",
+    "xox[baprs]-[A-Za-z0-9-]{10,}",
+    "\\b\\d{8,10}:[A-Za-z0-9_-]{35}\\b"
+  ],
+  "personal_data_hint_patterns": [
+    "\\bDE\\d{2}[ ]?(?:\\d{4}[ ]?){4}\\d{2}\\b",
+    "\\b(?:Geburtsdatum|date of birth|дата рождения)\\b"
+  ],
+  "tasks": [
+    "draft-news",
+    "draft-event",
+    "translate",
+    "seo-review",
+    "content-update",
+    "media-upload"
+  ]
+}

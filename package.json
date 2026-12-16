@@ -1,0 +1,43 @@
+{
+  "name": "ruta-website",
+  "private": true,
+  "type": "module",
+  "description": "Website der Organisation RUTA (Berlin) – Astro, statisch, Pages CMS",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:content": "node scripts/check-content.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test": "npm run build && npm run check:content && npm run check:links",
+    "test:e2e": "node tests/e2e.mjs",
+    "check:launch": "node scripts/check-content.mjs --launch",
+    "fonts": "node scripts/fonts.mjs",
+    "test:cms": "node tests/cms-simulation.mjs",
+    "import:draft-media": "node scripts/import-draft-media.mjs",
+    "test:blocks": "node tests/blocks.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "astro": "^7.5.2",
+    "satteri": "^0.11.7"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "js-yaml": "^4.3.3",
+    "playwright": "^1.63.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "css-select": "^7.0.0"
+  }
+}

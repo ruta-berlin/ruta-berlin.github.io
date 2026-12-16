@@ -1,0 +1,23 @@
+---
+import Section from './Section.astro'
+import Head from './Head.astro'
+import { asset, t, type Lang } from '../../lib/site'
+interface Props { b: any; lang: Lang; ui: any }
+const { b, lang, ui } = Astro.props
+const images = (b.images || []).filter((i: any) => i.image)
+---
+{images.length > 0 && (
+  <Section tone={b.tone} anchor={b.anchor}>
+    <Head eyebrow={b.eyebrow} heading={b.heading} lang={lang} />
+    <div class="gallery">
+      {images.map((i: any, n: number) => (
+        <figure class="reveal" data-d={(n % 3) * 0.06}>
+          <button type="button" data-full={asset(i.image)} aria-label={`${t(ui, 'gallery_open', lang)}: ${i.alt || i.caption || n + 1}`}>
+            <img src={asset(i.image)} alt={i.alt} loading="lazy" decoding="async" />
+          </button>
+          {i.caption && <figcaption>{i.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  </Section>
+)}

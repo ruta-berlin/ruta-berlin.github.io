@@ -1,0 +1,35 @@
+---
+// Baustein-Verteiler: Reihenfolge und Sichtbarkeit bestimmt der Inhaber im CMS.
+import Hero from './blocks/Hero.astro'
+import Text from './blocks/Text.astro'
+import Cards from './blocks/Cards.astro'
+import Areas from './blocks/Areas.astro'
+import List from './blocks/List.astro'
+import Gallery from './blocks/Gallery.astro'
+import Video from './blocks/Video.astro'
+import Quote from './blocks/Quote.astro'
+import Cta from './blocks/Cta.astro'
+import Contact from './blocks/Contact.astro'
+import Reel from './blocks/Reel.astro'
+import { enabledModules } from '../lib/links'
+import type { Lang } from '../lib/site'
+interface Props { sections: any[]; lang: Lang; ui: any; hasTitle: boolean }
+const { sections, lang, ui, hasTitle } = Astro.props
+const mods = await enabledModules()
+const list = sections.filter((b) => !b.hidden && !(b._block === 'areas' && !mods.has('areas')) && !(b._block === 'list' && !mods.has(b.collection)))
+---
+{list.map((b, i) => {
+  switch (b._block) {
+    case 'hero': return <Hero b={b} lang={lang} first={i === 0 && !hasTitle} />
+    case 'text': return <Text b={b} lang={lang} />
+    case 'cards': return <Cards b={b} lang={lang} />
+    case 'areas': return <Areas b={b} lang={lang} ui={ui} />
+    case 'list': return <List b={b} lang={lang} ui={ui} />
+    case 'gallery': return <Gallery b={b} lang={lang} ui={ui} />
+    case 'video': return <Video b={b} lang={lang} ui={ui} />
+    case 'quote': return <Quote b={b} />
+    case 'cta': return <Cta b={b} lang={lang} />
+    case 'contact': return <Contact b={b} lang={lang} ui={ui} />
+    case 'reel': return <Reel b={b} lang={lang} ui={ui} />
+  }
+})}

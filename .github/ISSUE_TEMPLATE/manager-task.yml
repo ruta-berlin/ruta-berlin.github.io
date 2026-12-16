@@ -1,0 +1,22 @@
+name: Auftrag an RUTA Manager
+description: Aufgabe für einen KI-Agenten. Er antwortet ausschließlich mit einem Pull Request zur Freigabe.
+title: "[Manager] "
+labels: ["manager:task"]
+body:
+  - type: dropdown
+    id: task
+    attributes:
+      label: Art der Aufgabe
+      options: [draft-news, draft-event, translate, seo-review, content-update, media-upload]
+    validations: { required: true }
+  - type: textarea
+    id: brief
+    attributes:
+      label: Auftrag
+      description: Was soll vorbereitet werden? Quellen und Fakten angeben – der Agent darf nichts erfinden.
+    validations: { required: true }
+  - type: checkboxes
+    id: langs
+    attributes:
+      label: Sprachen
+      options: [{ label: Deutsch }, { label: English }, { label: Русский }]

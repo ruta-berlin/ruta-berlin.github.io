@@ -1,0 +1,12 @@
+---
+import { LANGS, LANG_NAMES, href, type Lang } from '../lib/site'
+interface Props { lang: Lang; alternates: Partial<Record<Lang, string>>; label: string }
+const { lang, alternates, label } = Astro.props
+---
+<nav class="lang" aria-label={label}>
+  {LANGS.map((l) => (
+    <a href={alternates[l] || href(l, '/')} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined} title={LANG_NAMES[l]}>
+      <span aria-hidden="true">{l}</span><span class="sr-only">{LANG_NAMES[l]}</span>
+    </a>
+  ))}
+</nav>

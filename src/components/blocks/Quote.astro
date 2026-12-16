@@ -1,0 +1,6 @@
+---
+import Section from './Section.astro'
+interface Props { b: any }
+const { b } = Astro.props
+---
+{b.text && <Section tone={b.tone} anchor={b.anchor} class="quote"><figure class="reveal m0"><blockquote><p>{b.text}</p></blockquote>{b.author && <figcaption><cite>{b.author}</cite></figcaption>}</figure></Section>}
